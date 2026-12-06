@@ -87,7 +87,15 @@ class Database extends MySqlConnection
         return $rows;
     }
 
-    /** As in 3.0.1, cursor queries do not execute. */
+    /**
+     * Run a select statement against the database and returns a generator.
+     * TODO: Implement cursor and all the related sub-methods.
+     *
+     * @param  string  $query
+     * @param  array  $bindings
+     * @param  bool  $useReadPdo
+     * @return \Generator
+     */
     public function cursor($query, $bindings = [], $useReadPdo = true, array $fetchUsing = [])
     {
         return null;
@@ -102,9 +110,16 @@ class Database extends MySqlConnection
         return $result;
     }
 
+    /**
+     * Execute an SQL statement and return the boolean result.
+     *
+     * @param  string $query
+     * @param  array $bindings
+     *
+     * @return bool
+     */
     public function statement($query, $bindings = [])
     {
-        // In 3.0.1, subclasses could take over execution through unprepared($sql).
         if (static::class !== self::class && (new \ReflectionMethod($this, 'unprepared'))->getDeclaringClass()->getName() !== self::class) {
             $this->ensureTransactionIsUsable();
             $bindings = $this->prepareBindings(array_values($bindings));
@@ -203,9 +218,16 @@ class Database extends MySqlConnection
         }
     }
 
-    /** As in 3.0.1, a dry run never invokes the callback. */
+    /**
+     * Execute the given callback in "dry run" mode.
+     *
+     * @param  \Closure $callback
+     *
+     * @return array
+     */
     public function pretend(Closure $callback)
     {
+        // TODO: Implement pretend() method.
         return null;
     }
 
