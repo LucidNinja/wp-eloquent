@@ -13,6 +13,7 @@ use Throwable;
 
 class Database extends MySqlConnection
 {
+
     public $db;
 
     /**
@@ -76,10 +77,12 @@ class Database extends MySqlConnection
 	 *
 	 * @return \Illuminate\Database\Query\Builder
 	 */
-    public function query()
-    {
-        return new Builder($this, $this->getQueryGrammar(), $this->getPostProcessor());
-    }
+	public function query()
+	{
+		return new Builder(
+			$this, $this->getQueryGrammar(), $this->getPostProcessor()
+		);
+	}
 
     /**
      * Run a select statement and return a single result.
@@ -244,8 +247,7 @@ class Database extends MySqlConnection
         return $this->db->insert_id;
     }
 
-    public function getDatabaseName(): string
-    {
+    public function getDatabaseName(): string {
         $name = $this->db->get_var('SELECT DATABASE()');
         if (!is_string($name) || $name === '') {
             throw new RuntimeException('Could not determine the database selected by WordPress.');

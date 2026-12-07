@@ -99,7 +99,7 @@ class CustomTableModel extends Model {
         // In this example, it's set, but this is better in an abstract class
         if ( isset( $this->table ) ){
             $prefix =  $this->getConnection()->db->prefix;
-
+            
             return substr($this->table, 0, strlen($prefix)) === $prefix ? $this->table : $prefix . $this->table;
         }
 
@@ -198,7 +198,6 @@ var_dump(Post::type('page')->status('publish')->get()->toArray()); // get pages 
    ```
 
 ## Minimum Requirement
-
  - PHP 8.3+
  - PDO PHP extension
  - WordPress 6.4+

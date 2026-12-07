@@ -3,8 +3,7 @@ namespace WeDevs\ORM\Eloquent;
 
 use Illuminate\Database\ConnectionResolverInterface;
 
-class Resolver implements ConnectionResolverInterface
-{
+class Resolver implements ConnectionResolverInterface {
     private string $defaultConnection = 'wp-eloquent-mysql2';
 
     /**
@@ -14,8 +13,7 @@ class Resolver implements ConnectionResolverInterface
      *
      * @return \Illuminate\Database\Connection
      */
-    public function connection($name = null)
-    {
+    public function connection( $name = null ) {
         return Database::instance();
     }
 
@@ -24,8 +22,7 @@ class Resolver implements ConnectionResolverInterface
      *
      * @return string
      */
-    public function getDefaultConnection()
-    {
+    public function getDefaultConnection() {
         return $this->defaultConnection;
     }
 
@@ -36,8 +33,7 @@ class Resolver implements ConnectionResolverInterface
      *
      * @return void
      */
-    public function setDefaultConnection($name)
-    {
+    public function setDefaultConnection( $name ) {
         $this->defaultConnection = $name;
     }
 }

@@ -1,13 +1,7 @@
 {
     "name": "lucidninja/wp-eloquent",
     "description": "Eloquent ORM for WordPress",
-    "keywords": [
-        "wordpress",
-        "plugin",
-        "orm",
-        "eloquent",
-        "sql"
-    ],
+    "keywords": ["wordpress", "plugin", "orm", "eloquent", "sql"],
     "homepage": "https://github.com/LucidNinja/wp-eloquent",
     "require": {
         "php": "^8.3",
@@ -21,10 +15,10 @@
             "email": "matt@wakeupdreamer.com.au"
         }
     ],
-    "autoload": {
-        "psr-4": {
-            "WeDevs\\ORM\\": "src/"
-        }
+    "autoload" : {
+      "psr-4" : {
+        "WeDevs\\ORM\\": "src/"
+      }
     },
     "require-dev": {
         "phpunit/phpunit": "^12.0"

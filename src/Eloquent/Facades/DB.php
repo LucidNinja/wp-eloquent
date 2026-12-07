@@ -1,4 +1,5 @@
 <?php
+
 namespace WeDevs\ORM\Eloquent\Facades;
 
 use Illuminate\Support\Facades\Facade;
