@@ -13,16 +13,26 @@ use Throwable;
 
 class Database extends MySqlConnection
 {
-    /** WordPress's database object or a drop-in exposing the same query, escaping and result APIs. */
     public $db;
 
-    /** Legacy alias of Illuminate's transaction counter. */
+    /**
+     * Count of active transactions
+     *
+     * Legacy alias for Illuminate's $transactions counter.
+     *
+     * @var int
+     */
     public $transactionCount = 0;
 
     private ?string $transactionConnectionId = null;
     private bool $fullRollbackOnTimeout = true;
     private ?Throwable $transactionFailure = null;
 
+    /**
+     * Initializes the Database class
+     *
+     * @return \WeDevs\ORM\Eloquent\Database
+     */
     public static function instance()
     {
         static $instance = null;
@@ -30,6 +40,9 @@ class Database extends MySqlConnection
         return $instance ??= new self();
     }
 
+    /**
+     * [__construct description]
+     */
     public function __construct()
     {
         global $wpdb;
@@ -45,24 +58,56 @@ class Database extends MySqlConnection
         $this->transactionCount =& $this->transactions;
     }
 
-    /** @return Builder */
+    /**
+     * Begin a fluent query against a database table.
+     *
+     * @param  string $table
+     * @param  string|null $as
+     *
+     * @return \Illuminate\Database\Query\Builder
+     */
     public function table($table, $as = null)
     {
         return $this->query()->from($this->db->prefix . $table, $as);
     }
 
-    /** @return Builder */
+	/**
+	 * Get a new query builder instance.
+	 *
+	 * @return \Illuminate\Database\Query\Builder
+	 */
     public function query()
     {
         return new Builder($this, $this->getQueryGrammar(), $this->getPostProcessor());
     }
 
+    /**
+     * Run a select statement and return a single result.
+     *
+     * @param  string $query
+     * @param  array $bindings
+     * @param  bool $useReadPdo
+     * @throws QueryException
+     *
+     * @return mixed
+     */
     public function selectOne($query, $bindings = [], $useReadPdo = true)
     {
         return $this->executeSql($query, $bindings, 'selectOne')['result'];
     }
 
-    /** @return array|null */
+    /**
+     * Run a select statement against the database.
+     *
+     * @param  string $query
+     * @param  array $bindings
+     * @param  bool $useReadPdo
+     * @param  array $fetchUsing
+     * @throws QueryException
+     * @throws LogicException
+     *
+     * @return array
+     */
     public function select($query, $bindings = [], $useReadPdo = true, array $fetchUsing = [])
     {
         $mode = $fetchUsing ? reset($fetchUsing) : PDO::FETCH_OBJ;
@@ -101,6 +146,15 @@ class Database extends MySqlConnection
         return null;
     }
 
+    /**
+     * Run an insert statement against the database.
+     *
+     * @param  string $query
+     * @param  array $bindings
+     * @param  string|null $sequence
+     *
+     * @return bool
+     */
     public function insert($query, $bindings = [], $sequence = null)
     {
         $result = $this->statement($query, $bindings);
@@ -137,22 +191,54 @@ class Database extends MySqlConnection
         return true;
     }
 
+    /**
+     * Run an SQL statement and get the number of rows affected.
+     *
+     * @param  string $query
+     * @param  array $bindings
+     *
+     * @return int
+     */
     public function affectingStatement($query, $bindings = [])
     {
         return (int) $this->executeSql($query, $bindings, 'affecting')['result'];
     }
 
+    /**
+     * Run a raw, unprepared query and return true on success.
+     *
+     * @param  string $query
+     * @throws QueryException
+     *
+     * @return bool
+     */
     public function unprepared($query)
     {
         $this->executeSql($query, [], 'statement');
         return true;
     }
 
+    /**
+     * Bind and run the query
+     *
+     * @param  string $query
+     * @param  array $bindings
+     * @throws QueryException
+     *
+     * @return array
+     */
     public function bind_and_run($query, $bindings = [])
     {
         return (array) $this->executeSql($query, $bindings, 'raw')['result'];
     }
 
+    /**
+     * Return the last insert id
+     *
+     * @param  string $args
+     *
+     * @return int
+     */
     public function lastInsertId($args)
     {
         return $this->db->insert_id;
@@ -194,6 +280,12 @@ class Database extends MySqlConnection
         return str_contains($this->db->db_server_info(), 'MariaDB');
     }
 
+    /**
+     * The WordPress connection does not expose a PDO instance.
+     *
+     * @throws LogicException
+     * @return never
+     */
     public function getPdo()
     {
         throw new LogicException('This connection uses WordPress wpdb and does not provide PDO access.');
@@ -236,6 +328,16 @@ class Database extends MySqlConnection
         throw new LogicException('Transaction callbacks are not supported on the WordPress connection.');
     }
 
+    /**
+     * Execute a Closure within a transaction.
+     *
+     * @param  \Closure $callback
+     * @param  int  $attempts
+     *
+     * @return mixed
+     *
+     * @throws \Throwable
+     */
     public function transaction(Closure $callback, $attempts = 1)
     {
         $level = $this->transactions;
@@ -250,6 +352,11 @@ class Database extends MySqlConnection
         }
     }
 
+    /**
+     * Start a new database transaction.
+     *
+     * @return void
+     */
     public function beginTransaction()
     {
         $this->ensureTransactionIsUsable();
@@ -288,6 +395,11 @@ class Database extends MySqlConnection
         }
     }
 
+    /**
+     * Commit the active database transaction.
+     *
+     * @return void
+     */
     public function commit()
     {
         $this->ensureTransactionIsUsable();
@@ -318,6 +430,12 @@ class Database extends MySqlConnection
         }
     }
 
+    /**
+     * Rollback the active database transaction.
+     *
+     * @param  int|null $toLevel
+     * @return void
+     */
     public function rollBack($toLevel = null)
     {
         $toLevel ??= $this->transactions - 1;

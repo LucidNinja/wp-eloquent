@@ -8,22 +8,34 @@ class Resolver implements ConnectionResolverInterface
     private string $defaultConnection = 'wp-eloquent-mysql2';
 
     /**
-     * Every model uses the existing WordPress connection, including named models.
+     * Get a database connection instance.
      *
-     * @return Database
+     * @param  string $name
+     *
+     * @return \Illuminate\Database\Connection
      */
     public function connection($name = null)
     {
         return Database::instance();
     }
 
-    /** @return string */
+    /**
+     * Get the default connection name.
+     *
+     * @return string
+     */
     public function getDefaultConnection()
     {
         return $this->defaultConnection;
     }
 
-    /** @return void */
+    /**
+     * Set the default connection name.
+     *
+     * @param  string $name
+     *
+     * @return void
+     */
     public function setDefaultConnection($name)
     {
         $this->defaultConnection = $name;
