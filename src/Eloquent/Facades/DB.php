@@ -6,7 +6,7 @@ use Illuminate\Support\Facades\Facade;
 use WeDevs\ORM\Eloquent\Database;
 
 /**
- * @see \Illuminate\Database\DatabaseManager
+ * @see Database
  * @see \Illuminate\Database\Connection
  */
 class DB extends Facade
@@ -18,6 +18,21 @@ class DB extends Facade
      */
     protected static function getFacadeAccessor()
     {
-        return Database::instance();
+        return Database::class;
+    }
+
+    public static function getFacadeRoot()
+    {
+        if (static::getFacadeAccessor() !== Database::class) {
+            return parent::getFacadeRoot();
+        }
+
+        // An unrelated Laravel container could otherwise construct a second adapter.
+        $app = static::getFacadeApplication();
+        if ($app && !$app->bound(Database::class)) {
+            return Database::instance();
+        }
+
+        return parent::getFacadeRoot() ?? Database::instance();
     }
 }

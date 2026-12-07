@@ -10,6 +10,14 @@ use Illuminate\Database\Query\Builder as EloquentBuilder;
  */
 class Builder extends EloquentBuilder {
 
+    protected function prependDatabaseNameIfCrossDatabaseQuery($query) {
+        if ($query->getConnection() === $this->getConnection()) {
+            return $query;
+        }
+
+        return parent::prependDatabaseNameIfCrossDatabaseQuery($query);
+    }
+
     /**
      * Add an exists clause to the query.
      *

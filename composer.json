@@ -4,8 +4,9 @@
     "keywords": ["wordpress", "plugin", "orm", "eloquent", "sql"],
     "homepage": "https://github.com/LucidNinja/wp-eloquent",
     "require": {
-        "illuminate/database": ">=9.0 <10.0",
-        "illuminate/pagination": ">=9.0 <10.0"
+        "php": "^8.3",
+        "illuminate/database": "^13.34",
+        "illuminate/pagination": "^13.0"
     },
     "license": "GPL-2.0-or-later",
     "authors": [
@@ -18,5 +19,16 @@
       "psr-4" : {
         "WeDevs\\ORM\\": "src/"
       }
+    },
+    "require-dev": {
+        "phpunit/phpunit": "^12.0"
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "WeDevs\\ORM\\Tests\\": "tests/"
+        }
+    },
+    "scripts": {
+        "test": "phpunit"
     }
 }

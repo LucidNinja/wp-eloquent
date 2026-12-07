@@ -15,7 +15,9 @@ abstract class Model extends Eloquent {
      * @param array $attributes
      */
     public function __construct( array $attributes = array() ) {
-        static::$resolver = new Resolver();
+        if ( !( static::$resolver instanceof Resolver ) ) {
+            static::$resolver = new Resolver();
+        }
 
         parent::__construct( $attributes );
     }
@@ -45,19 +47,5 @@ abstract class Model extends Eloquent {
         $table = str_replace( '\\', '', Str::snake( Str::plural( class_basename( $this ) ) ) );
 
         return $this->getConnection()->db->prefix . $table ;
-    }
-
-    /**
-     * Get a new query builder instance for the connection.
-     *
-     * @return \Illuminate\Database\Query\Builder
-     */
-    protected function newBaseQueryBuilder() {
-
-        $connection = $this->getConnection();
-
-        return new Builder(
-            $connection, $connection->getQueryGrammar(), $connection->getPostProcessor()
-        );
     }
 }
